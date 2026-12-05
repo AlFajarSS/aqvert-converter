@@ -1,0 +1,13 @@
+name: Laporan bug / Bug report
+description: Laporkan bug atau kesalahan sistem
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: Apa yang terjadi?, description: Fitur yang dipakai, langkah-langkah, dan pesan error. }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Lingkungan, placeholder: "Windows 11, Chrome 130, Python 3.12" }
+  - type: markdown
+    attributes: { value: "Jangan unggah file pribadi atau sensitif di sini." }

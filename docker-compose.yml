@@ -1,0 +1,13 @@
+services:
+  aqvert:
+    build: .
+    ports: ["8000:8000"]          # buka http://localhost:8000
+    restart: unless-stopped
+    environment:
+      AQVERT_ORIGINS: "http://localhost:8000"
+    volumes:
+      - aqvert-reports:/app/backend/data    # laporan bug disimpan di sini
+    mem_limit: 2g
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  aqvert-reports: {}

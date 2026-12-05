@@ -1,0 +1,27 @@
+# OPSIONAL & manual. GitHub Pages hanya menyajikan frontend (statis).
+# Backend Python harus di-host terpisah (Render, Railway, VPS, dll).
+# Setup: Settings > Secrets and variables > Actions > Variables > buat AQVERT_API_URL
+#        (alamat backend, mis. https://aqvert-api.example.com), lalu Settings > Pages > Source: GitHub Actions.
+# Di backend set:  AQVERT_ORIGINS=https://USERNAME.github.io
+name: Deploy frontend to GitHub Pages
+on: workflow_dispatch
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.dep.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pastikan alamat backend sudah diisi
+        run: test -n "${{ vars.AQVERT_API_URL }}" || (echo "Buat variable AQVERT_API_URL dulu (lihat komentar di atas)"; exit 1)
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.AQVERT_API_URL }}
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: frontend/dist }
+      - id: dep
+        uses: actions/deploy-pages@v4
