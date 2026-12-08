@@ -1,4 +1,4 @@
-[English](./README.md) | [Bahasa Indonesia](./README.id.md)
+[English](./README.md) | [English Version](./README.eng.md)
 
 # AQvert
 
