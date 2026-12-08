@@ -5,7 +5,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024  # batas file: 200 MB
 MAX_PIXELS = 100_000_000              # tolak gambar raksasa (decompression bomb)
-FILE_TTL_SECONDS = 600                # file hasil dihapus otomatis setelah 10 menit
+FILE_TTL_SECONDS = 1800               # file dihapus otomatis setelah 30 menit (harus lebih besar dari timeout fitur)
 MAX_CONCURRENT = int(os.getenv("AQVERT_MAX_CONCURRENT", "2"))
 CONVERT_PER_MINUTE = 30               # rate limit per IP
 REPORT_PER_HOUR = 5

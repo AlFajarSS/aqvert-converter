@@ -9,7 +9,7 @@ RUN npm run build
 # ---- tahap 2: backend + frontend jadi satu server ----
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-RUN apt-get update && apt-get install -y --no-install-recommends libcairo2 \
+RUN apt-get update && apt-get install -y --no-install-recommends libcairo2 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/backend
 COPY backend/requirements.txt .

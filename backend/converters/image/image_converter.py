@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from .base import Converter, ConversionError, flatten_rgb, open_image
+from ..base import Converter, ConversionError, flatten_rgb, open_image
 
 FORMATS = {"png": "PNG", "jpg": "JPEG", "webp": "WEBP", "bmp": "BMP", "gif": "GIF", "tiff": "TIFF"}
 INPUTS = {"png", "jpg", "jpeg", "jfif", "webp", "bmp", "gif", "tif", "tiff"}

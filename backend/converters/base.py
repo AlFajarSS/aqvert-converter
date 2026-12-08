@@ -15,6 +15,9 @@ class ConversionError(Exception):
         self.code = code
 
 
+MB = 1024 * 1024
+
+
 @dataclass(frozen=True)
 class Converter:
     id: str
@@ -22,6 +25,9 @@ class Converter:
     targets: tuple
     default_target: str
     func: Callable[[Path, Path, str], Path]   # (sumber, folder_output, target) -> file hasil
+    category: str = ""            # diisi OTOMATIS dari nama folder tempat file ini berada
+    max_bytes: int = 200 * MB      # batas ukuran file untuk fitur ini
+    timeout: int = 60              # batas waktu konversi (detik)
 
 
 def open_image(path: Path, allowed_formats: set | None = None) -> Image.Image:

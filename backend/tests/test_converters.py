@@ -4,7 +4,7 @@ from PIL import Image
 
 from converters import REGISTRY
 from converters.base import ConversionError
-from converters.svg_converter import validate_svg
+from converters.image.svg_converter import validate_svg
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><rect width="400" height="200" fill="red"/></svg>'
 
@@ -27,7 +27,21 @@ def files(tmp_path):
 
 def test_registry_has_all_features():
     assert set(REGISTRY) == {"image-converter", "png-to-svg", "webp-to-jpg", "webp-to-png",
-                             "jfif-to-png", "heic-to-jpg", "heic-to-png", "svg-converter"}
+                             "jfif-to-png", "heic-to-jpg", "heic-to-png", "svg-converter",
+                             "video-converter", "mp4-converter", "mov-to-mp4", "video-to-mp3", "mp4-to-mp3",
+                             "audio-converter", "mp3-converter", "mp3-to-ogg"}
+
+
+def test_all_features_load_without_error():
+    from converters import FAILED
+    assert not FAILED, FAILED
+
+
+def test_category_comes_from_folder_name():
+    assert REGISTRY["png-to-svg"].category == "image"
+    assert REGISTRY["mp3-to-ogg"].category == "video-and-audio"
+    assert REGISTRY["mp3-to-ogg"].max_bytes == 1024 * 1024 * 1024
+    assert REGISTRY["png-to-svg"].max_bytes == 200 * 1024 * 1024
 
 
 @pytest.mark.parametrize("target,fmt", [("png", "PNG"), ("jpg", "JPEG"), ("webp", "WEBP"), ("gif", "GIF")])

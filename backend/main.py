@@ -73,13 +73,21 @@ app.add_middleware(CORSMiddleware, allow_origins=cfg.ALLOWED_ORIGINS,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 
+def _limit_for(path: str) -> int:
+    """Batas ukuran request: tiap fitur punya batas sendiri."""
+    if path.startswith("/api/convert/"):
+        conv = REGISTRY.get(path.rsplit("/", 1)[-1])
+        return conv.max_bytes if conv else cfg.MAX_UPLOAD_BYTES
+    return 1024 * 1024   # endpoint lain (mis. laporan bug) kecil saja
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if request.method == "POST":
         length = request.headers.get("content-length")
         if length is None or not length.isdigit():
             return JSONResponse({"detail": {"code": "file_too_large"}}, status_code=411)
-        if int(length) > cfg.MAX_UPLOAD_BYTES + CHUNK:
+        if int(length) > _limit_for(request.url.path) + CHUNK:
             return JSONResponse({"detail": {"code": "file_too_large"}}, status_code=413)
     resp = await call_next(request)
     api = request.url.path.startswith("/api/")
@@ -100,12 +108,12 @@ def health():
     return {"status": "ok", "features": sorted(REGISTRY)}
 
 
-async def _save_upload(file: UploadFile, dest: Path) -> None:
+async def _save_upload(file: UploadFile, dest: Path, limit: int) -> None:
     total = 0
     with open(dest, "wb") as f:
         while chunk := await file.read(CHUNK):
             total += len(chunk)
-            if total > cfg.MAX_UPLOAD_BYTES:
+            if total > limit:
                 raise err(413, "file_too_large")
             f.write(chunk)
     if total == 0:
@@ -133,13 +141,14 @@ async def convert(feature_id: str, request: Request,
         in_dir.mkdir(parents=True)
         out_dir.mkdir(parents=True)
         src = in_dir / f"source.{ext}"
-        await _save_upload(file, src)
+        await _save_upload(file, src, conv.max_bytes)
         try:
             await asyncio.wait_for(_sem.acquire(), timeout=30)
         except asyncio.TimeoutError:
             raise err(503, "server_busy")
         try:
-            result = await run_in_threadpool(conv.func, src, out_dir, target)
+            result = await asyncio.wait_for(
+                run_in_threadpool(conv.func, src, out_dir, target), timeout=conv.timeout)
         finally:
             _sem.release()
         final = out_dir / f"{safe_stem(file.filename)}.{result.suffix.lstrip('.')}"
@@ -151,6 +160,8 @@ async def convert(feature_id: str, request: Request,
         raise err(422, e.code)
     except HTTPException:
         raise
+    except asyncio.TimeoutError:
+        raise err(504, "timeout")
     except Exception:
         log.exception("konversi gagal")
         raise err(500, "convert_failed")

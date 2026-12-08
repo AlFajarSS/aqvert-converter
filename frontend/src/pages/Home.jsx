@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../App.jsx";
-import { FEATURES } from "../features.js";
+import { CATEGORIES, FEATURES } from "../features.js";
 
-const WORDS = ["PNG → SVG", "WEBP → JPG", "WEBP → PNG", "JFIF → PNG", "HEIC → JPG", "SVG → PNG"];
+const WORDS = ["PNG → SVG", "MP4 → MP3", "WEBP → JPG", "MOV → MP4", "MP3 → OGG", "HEIC → JPG"];
 
 export default function Home() {
   const { t, key } = useApp();
@@ -18,19 +18,27 @@ export default function Home() {
         <p>{t("heroSub")}</p>
         <a className="btn primary" href="#/convert/image-converter">{t("start")}</a>
       </section>
-      <h2 className="section">{t("features")}</h2>
-      <section className="grid">
-        {FEATURES.map((f) => (
-          <article key={f.id} className={`card ${f.enabled ? "" : "off"}`}>
-            <div className="cardtop"><span className="icon">{f.icon}</span><span className="tag">{f.label}</span></div>
-            <h3>{t(`f_${key(f.id)}`)}</h3>
-            <p>{t(`d_${key(f.id)}`)}</p>
-            {f.enabled
-              ? <a className="btn" href={`#/convert/${f.id}`}>{t("open")} →</a>
-              : <span className="badge">{t("soon")}</span>}
-          </article>
-        ))}
-      </section>
+      {CATEGORIES.map((c) => {
+        const list = FEATURES.filter((f) => f.category === c);
+        if (!list.length) return null;
+        return (
+          <div key={c}>
+            <h2 className="section">{t(`cat_${key(c)}`)}</h2>
+            <section className="grid">
+              {list.map((f) => (
+                <article key={f.id} className={`card ${f.enabled ? "" : "off"}`}>
+                  <div className="cardtop"><span className="icon">{f.icon}</span><span className="tag">{f.label}</span></div>
+                  <h3>{t(`f_${key(f.id)}`)}</h3>
+                  <p>{t(`d_${key(f.id)}`)}</p>
+                  {f.enabled
+                    ? <a className="btn" href={`#/convert/${f.id}`}>{t("open")} →</a>
+                    : <span className="badge">{t("soon")}</span>}
+                </article>
+              ))}
+            </section>
+          </div>
+        );
+      })}
     </>
   );
 }

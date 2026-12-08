@@ -1,7 +1,7 @@
 """PNG -> SVG. Pakai vtracer bila terpasang, kalau tidak pakai fallback murni Pillow."""
 from pathlib import Path
 
-from .base import Converter, ConversionError, open_image
+from ..base import Converter, ConversionError, open_image
 
 
 def _fallback_svg(img) -> str:

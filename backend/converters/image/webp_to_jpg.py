@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from .base import Converter, ConversionError, flatten_rgb, open_image
+from ..base import Converter, ConversionError, flatten_rgb, open_image
 
 
 def convert(src: Path, out_dir: Path, target: str) -> Path:

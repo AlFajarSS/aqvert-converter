@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useApp } from "../App.jsx";
-import { FEATURES } from "../features.js";
+import { CATEGORIES, FEATURES } from "../features.js";
 
 export default function Navbar({ route }) {
   const { t, key, lang, setLang, theme, setTheme } = useApp();
@@ -21,7 +21,15 @@ export default function Navbar({ route }) {
         <details className="menu" ref={menu}>
           <summary className={route.startsWith("/convert/") ? "active" : ""}>{t("features")} ▾</summary>
           <div className="menu-list" onClick={() => menu.current?.removeAttribute("open")}>
-            {FEATURES.filter((f) => f.enabled).map((f) => link(`/convert/${f.id}`, t(`f_${key(f.id)}`)))}
+            {CATEGORIES.map((c) => {
+              const list = FEATURES.filter((f) => f.enabled && f.category === c);
+              return list.length ? (
+                <div key={c}>
+                  <div className="menu-title">{t(`cat_${key(c)}`)}</div>
+                  {list.map((f) => link(`/convert/${f.id}`, t(`f_${key(f.id)}`)))}
+                </div>
+              ) : null;
+            })}
           </div>
         </details>
         {link("/report", t("report"))}

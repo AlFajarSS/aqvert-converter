@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from core.config import MAX_PIXELS
-from .base import Converter, ConversionError, flatten_rgb
+from ..base import Converter, ConversionError, flatten_rgb
 
 MAX_SVG_BYTES = 10 * 1024 * 1024
 MAX_SIDE = 2048

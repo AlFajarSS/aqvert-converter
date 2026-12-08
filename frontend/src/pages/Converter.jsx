@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { API, MAX_BYTES } from "../config.js";
+import { API } from "../config.js";
 import InfoSection from "../components/InfoSection.jsx";
 
 let uid = 0;
@@ -22,7 +22,7 @@ export default function Converter({ feature }) {
       let error = null;
       if (!feature.accept.includes(extOf(file.name))) error = "err_bad_extension";
       else if (file.size === 0) error = "err_empty_file";
-      else if (file.size > MAX_BYTES) error = "err_file_too_large";
+      else if (file.size > feature.maxMB * 1024 * 1024) error = "err_file_too_large";
       return { id: ++uid, file, status: error ? "error" : "idle", error, result: null };
     });
     setItems((list) => [...list, ...added]);
@@ -70,7 +70,7 @@ export default function Converter({ feature }) {
         <button className="btn" onClick={() => input.current?.click()}>{t("choose")}</button>
         <input ref={input} type="file" multiple hidden accept={feature.accept.map((e) => `.${e}`).join(",")}
                onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-        <small className="muted">{t("allowed")}: {feature.accept.join(", ").toUpperCase()} · {t("maxSize")}</small>
+        <small className="muted">{t("allowed")}: {feature.accept.join(", ").toUpperCase()} · {t("maxSize")} {feature.maxMB >= 1024 ? `${feature.maxMB / 1024} GB` : `${feature.maxMB} MB`}</small>
       </div>
 
       {feature.targets.length > 1 && (
