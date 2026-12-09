@@ -32,6 +32,12 @@ def _check(conv) -> None:
         raise ValueError(f"{conv.id}: default_target harus ada di dalam targets")
     if any(e != e.lower() or e.startswith(".") for e in conv.input_exts):
         raise ValueError(f"{conv.id}: input_exts harus huruf kecil tanpa titik")
+    names = [o.name for o in conv.options]
+    if len(names) != len(set(names)) or any(not re.fullmatch(r"[a-z]+", n) for n in names):
+        raise ValueError(f"{conv.id}: nama option tidak valid / ganda")
+    for o in conv.options:
+        if not o.choices or o.default not in o.choices:
+            raise ValueError(f"{conv.id}: option {o.name}: default harus ada di dalam choices")
     if conv.timeout + 60 > FILE_TTL_SECONDS:
         raise ValueError(f"{conv.id}: timeout terlalu besar dibanding FILE_TTL_SECONDS (core/config.py)")
 

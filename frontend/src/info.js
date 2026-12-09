@@ -177,4 +177,28 @@ export const INFO = {
       why: ["An app or game asks for OGG files", "You want an open, patent-free format"],
       note: "Since MP3 is already compressed, converting to OGG compresses it once more and quality may drop slightly." },
   },
+  "video-to-gif": {
+    id: { title: "Tentang Video ke GIF", what: "GIF adalah gambar animasi pendek tanpa suara yang bisa tampil di hampir semua aplikasi chat dan situs. Alat ini mengubah video menjadi GIF.",
+      why: ["Membuat reaksi atau cuplikan pendek untuk chat dan media sosial", "Menampilkan animasi di tempat yang belum mendukung video"],
+      note: "Durasi dihitung dari awal video. Makin besar lebar, fps, dan durasi, makin besar file GIF-nya, dan hasil di atas 100 MB ditolak. GIF memakai maksimal 128 warna dan tidak punya suara." },
+    en: { title: "About Video to GIF", what: "GIF is a short silent animated image that shows up in almost every chat app and website. This tool turns a video into a GIF.",
+      why: ["Make a reaction or a short clip for chats and social media", "Show an animation where video isn't supported"],
+      note: "Duration counts from the start of the video. A larger width, fps and duration make a bigger GIF, and results over 100 MB are rejected. GIFs use at most 128 colors and have no sound." },
+  },
+  "gif-to-mp4": {
+    id: { title: "Apa itu GIF dan MP4?", what: "GIF adalah gambar animasi lama yang ukurannya besar. MP4 adalah format video yang jauh lebih efisien, sehingga animasi yang sama biasanya jauh lebih kecil.",
+      why: ["GIF terlalu besar untuk dikirim atau diunggah", "Situs atau aplikasi lebih menyukai video daripada GIF"],
+      note: "Hasil MP4 tidak mengulang otomatis seperti GIF dan tidak punya suara. Lebar dan tinggi dibulatkan ke angka genap." },
+    en: { title: "What are GIF and MP4?", what: "GIF is an old animated image format with large files. MP4 is a far more efficient video format, so the same animation is usually much smaller.",
+      why: ["A GIF is too big to send or upload", "A site or app prefers video over GIF"],
+      note: "The MP4 result does not loop automatically like a GIF and has no sound. Width and height are rounded to even numbers." },
+  },
+  "gif-to-webp": {
+    id: { title: "Apa itu GIF dan WEBP?", what: "WEBP animasi adalah pengganti modern GIF dengan warna lebih banyak dan ukuran file yang biasanya lebih kecil. Dibuka di semua browser modern.",
+      why: ["Memperkecil animasi untuk website", "Ingin kualitas warna yang lebih baik dari GIF"],
+      note: "Aplikasi chat atau editor yang lama mungkin belum bisa memutar WEBP animasi. Hasilnya memakai kompresi, jadi sedikit berbeda dari GIF aslinya." },
+    en: { title: "What are GIF and WEBP?", what: "Animated WEBP is a modern replacement for GIF with richer colors and usually smaller files. It opens in all modern browsers.",
+      why: ["Shrink animations for a website", "Get better color quality than GIF"],
+      note: "Older chat apps or editors may not play animated WEBP. The result is compressed, so it differs slightly from the original GIF." },
+  },
 };

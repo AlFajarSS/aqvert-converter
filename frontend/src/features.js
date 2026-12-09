@@ -34,7 +34,19 @@ const RAW = [
   { id: "mp3-to-ogg", icon: "🔄", enabled: true, category: "video-and-audio", maxMB: 1024, label: "MP3 → OGG",
     accept: ["mp3"], targets: ["ogg"] },
 
-  // ---------- pdf-and-documents / gif / others: tambahkan entri di sini nanti ----------
+  // ---------- gif ----------
+  { id: "video-to-gif", icon: "🎥", enabled: true, category: "gif", maxMB: 200, label: "VIDEO → GIF",
+    accept: ["mp4", "mov", "mkv", "webm", "avi", "flv", "wmv", "m4v", "3gp"], targets: ["gif"],
+    // pilihan pengguna; HARUS sama dengan GIF_OPTIONS di backend/converters/shared/media.py (unit: px | fps | s)
+    options: [
+      { name: "width", unit: "px", choices: [240, 320, 480, 640], default: 480 },
+      { name: "fps", unit: "fps", choices: [5, 8, 10, 12, 15], default: 12 },
+      { name: "duration", unit: "s", choices: [3, 5, 10, 15, 30], default: 10 },
+    ] },
+  { id: "gif-to-mp4", icon: "📼", enabled: true, category: "gif", maxMB: 100, label: "GIF → MP4", accept: ["gif"], targets: ["mp4"] },
+  { id: "gif-to-webp", icon: "🌈", enabled: true, category: "gif", maxMB: 100, label: "GIF → WEBP", accept: ["gif"], targets: ["webp"] },
+
+  // ---------- pdf-and-documents / others: tambahkan entri di sini nanti ----------
 ];
 
 // Urutan kategori di menu & beranda (kategori tanpa fitur aktif otomatis disembunyikan)

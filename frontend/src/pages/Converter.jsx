@@ -11,6 +11,7 @@ export default function Converter({ feature }) {
   const { t, key } = useApp();
   const [items, setItems] = useState([]);
   const [target, setTarget] = useState(feature.targets[0]);
+  const [opts, setOpts] = useState(() => Object.fromEntries((feature.options || []).map((o) => [o.name, o.default])));
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const input = useRef(null);
@@ -33,6 +34,7 @@ export default function Converter({ feature }) {
     const body = new FormData();
     body.append("file", item.file);
     body.append("target", target);
+    if (feature.options?.length) body.append("options", JSON.stringify(opts));
     try {
       const res = await fetch(`${API}/api/convert/${feature.id}`, { method: "POST", body });
       const data = await res.json().catch(() => ({}));
@@ -79,6 +81,20 @@ export default function Converter({ feature }) {
           <select value={target} onChange={(e) => setTarget(e.target.value)} disabled={busy}>
             {feature.targets.map((x) => <option key={x} value={x}>{x.toUpperCase()}</option>)}
           </select>
+        </div>
+      )}
+
+      {feature.options?.length > 0 && (
+        <div className="row">
+          {feature.options.map((o) => (
+            <label key={o.name} className="opt">
+              {t(`opt_${o.name}`)}
+              <select value={opts[o.name]} disabled={busy}
+                      onChange={(e) => setOpts({ ...opts, [o.name]: Number(e.target.value) })}>
+                {o.choices.map((c) => <option key={c} value={c}>{c} {t(`unit_${o.unit}`)}</option>)}
+              </select>
+            </label>
+          ))}
         </div>
       )}
 

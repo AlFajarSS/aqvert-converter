@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from converters import REGISTRY
-from converters.base import ConversionError
+from converters.base import ConversionError, parse_options
 from core import config as cfg
 from core.storage import init_dirs, purge_expired, safe_stem
 
@@ -122,7 +122,8 @@ async def _save_upload(file: UploadFile, dest: Path, limit: int) -> None:
 
 @app.post("/api/convert/{feature_id}")
 async def convert(feature_id: str, request: Request,
-                  file: UploadFile = File(...), target: Optional[str] = Form(None)):
+                  file: UploadFile = File(...), target: Optional[str] = Form(None),
+                  options: Optional[str] = Form(None)):
     rate_limit(request, "convert", cfg.CONVERT_PER_MINUTE, 60)
     conv = REGISTRY.get(feature_id)
     if conv is None:
@@ -133,6 +134,10 @@ async def convert(feature_id: str, request: Request,
     target = (target or conv.default_target).lower()
     if target not in conv.targets:
         raise err(400, "bad_target")
+    try:
+        opts = parse_options(conv, options)
+    except ConversionError as e:
+        raise err(400, e.code)
 
     job = uuid4().hex
     in_dir, out_dir = cfg.IN_DIR / job, cfg.OUT_DIR / job
@@ -148,7 +153,7 @@ async def convert(feature_id: str, request: Request,
             raise err(503, "server_busy")
         try:
             result = await asyncio.wait_for(
-                run_in_threadpool(conv.func, src, out_dir, target), timeout=conv.timeout)
+                run_in_threadpool(conv.func, src, out_dir, target, **opts), timeout=conv.timeout)
         finally:
             _sem.release()
         final = out_dir / f"{safe_stem(file.filename)}.{result.suffix.lstrip('.')}"

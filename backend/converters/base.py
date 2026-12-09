@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -19,6 +20,14 @@ MB = 1024 * 1024
 
 
 @dataclass(frozen=True)
+class Option:
+    """Pilihan yang bisa diatur pengguna (tampil sebagai dropdown). Nilai HARUS salah satu dari choices."""
+    name: str
+    choices: tuple
+    default: object
+
+
+@dataclass(frozen=True)
 class Converter:
     id: str
     input_exts: frozenset
@@ -28,6 +37,7 @@ class Converter:
     category: str = ""            # diisi OTOMATIS dari nama folder tempat file ini berada
     max_bytes: int = 200 * MB      # batas ukuran file untuk fitur ini
     timeout: int = 60              # batas waktu konversi (detik)
+    options: tuple = ()            # tuple berisi Option(...); nilainya dikirim ke func sebagai keyword
 
 
 def open_image(path: Path, allowed_formats: set | None = None) -> Image.Image:
@@ -67,3 +77,27 @@ def open_heic(path: Path) -> Image.Image:
     except Exception:
         raise ConversionError("dependency_missing")
     return open_image(path, {"HEIF", "HEIC"})
+
+
+def parse_options(conv: Converter, text) -> dict:
+    """Baca & validasi pilihan dari tampilan (teks JSON). Nilai di luar daftar pilihan ditolak."""
+    raw = {}
+    if text:
+        if len(text) > 1000:
+            raise ConversionError("bad_option")
+        try:
+            raw = json.loads(text)
+        except ValueError:
+            raise ConversionError("bad_option")
+        if not isinstance(raw, dict):
+            raise ConversionError("bad_option")
+    known = {o.name: o for o in conv.options}
+    if set(raw) - set(known):                       # pilihan yang tidak dikenal
+        raise ConversionError("bad_option")
+    result = {}
+    for name, opt in known.items():
+        value = raw.get(name, opt.default)
+        if isinstance(value, bool) or value not in opt.choices:
+            raise ConversionError("bad_option")
+        result[name] = opt.choices[opt.choices.index(value)]   # nilai baku dari daftar
+    return result

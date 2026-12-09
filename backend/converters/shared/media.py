@@ -3,7 +3,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from ..base import MB, ConversionError
+from ..base import MB, ConversionError, Option
 
 # Batas tiap jenis (dipakai lewat  Converter(..., **VIDEO)  /  **AUDIO)
 VIDEO = dict(max_bytes=1024 * MB, timeout=600)
@@ -68,4 +68,36 @@ def to_video(src: Path, out_dir: Path, target: str, timeout: int) -> Path:
 def to_audio(src: Path, out_dir: Path, target: str, timeout: int) -> Path:
     out = out_dir / f"result.{target}"
     run_ffmpeg([*_input(src), "-vn", "-map", "0:a:0", *AUDIO_CODECS[target], str(out)], timeout - 10, out)
+    return out
+
+
+# ---------- GIF ----------
+INPUT_FORMAT["gif"] = "gif"
+GIF = dict(max_bytes=100 * MB, timeout=180)             # input berupa GIF
+VIDEO_TO_GIF = dict(max_bytes=200 * MB, timeout=300)    # input video, hasil GIF
+
+# Pilihan yang bisa diatur pengguna untuk Video ke GIF (HARUS sama dengan options di frontend/src/features.js)
+GIF_OPTIONS = (
+    Option("width", (240, 320, 480, 640), 480),      # lebar maksimal (px)
+    Option("fps", (5, 8, 10, 12, 15), 12),           # gambar per detik
+    Option("duration", (3, 5, 10, 15, 30), 10),      # durasi (detik) dihitung dari awal video
+)
+GIF_MAX_OUTPUT = 100 * MB      # hasil GIF lebih besar dari ini dianggap gagal (mencegah disk penuh)
+
+
+def to_gif(src: Path, out_dir: Path, timeout: int, width: int = 480, fps: int = 12, duration: int = 10) -> Path:
+    out = out_dir / "result.gif"
+    vf = (f"fps={int(fps)},scale='min({int(width)},iw)':-2:flags=lanczos,split[a][b];"
+          "[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=5")
+    run_ffmpeg([*_input(src), "-map", "0:v:0", "-an", "-t", str(int(duration)), "-fs", str(GIF_MAX_OUTPUT),
+                "-vf", vf, "-loop", "0", str(out)], timeout - 10, out)
+    if out.stat().st_size >= GIF_MAX_OUTPUT:
+        raise ConversionError("output_too_large")
+    return out
+
+
+def gif_to_webp(src: Path, out_dir: Path, timeout: int) -> Path:
+    out = out_dir / "result.webp"
+    run_ffmpeg([*_input(src), "-map", "0:v:0", "-an", "-c:v", "libwebp", "-lossless", "0",
+                "-q:v", "75", "-loop", "0", str(out)], timeout - 10, out)
     return out

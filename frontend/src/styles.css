@@ -73,3 +73,4 @@ select,input,textarea{background:var(--card);color:var(--fg);border:1px solid va
 .menu-list{max-height:70vh;overflow-y:auto}
 .menu-list>div{display:grid;gap:2px}
 .menu-title{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:8px 12px 2px}
+.opt{display:grid;gap:6px;font-size:14px;font-weight:600}

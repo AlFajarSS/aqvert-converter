@@ -29,7 +29,22 @@ def test_registry_has_all_features():
     assert set(REGISTRY) == {"image-converter", "png-to-svg", "webp-to-jpg", "webp-to-png",
                              "jfif-to-png", "heic-to-jpg", "heic-to-png", "svg-converter",
                              "video-converter", "mp4-converter", "mov-to-mp4", "video-to-mp3", "mp4-to-mp3",
-                             "audio-converter", "mp3-converter", "mp3-to-ogg"}
+                             "audio-converter", "mp3-converter", "mp3-to-ogg",
+                             "video-to-gif", "gif-to-mp4", "gif-to-webp"}
+
+
+def test_parse_options():
+    from converters.base import parse_options
+    gif = REGISTRY["video-to-gif"]
+    assert parse_options(gif, None) == {"width": 480, "fps": 12, "duration": 10}
+    assert parse_options(gif, '{"width": 240}')["width"] == 240
+    for bad in ('{"width": 999}', '{"fps": true}', '{"x": 1}', "[1]", "bukan json", '{"width": "480"}'):
+        with pytest.raises(ConversionError) as e:
+            parse_options(gif, bad)
+        assert e.value.code == "bad_option"
+    assert parse_options(REGISTRY["png-to-svg"], None) == {}       # fitur tanpa pilihan
+    with pytest.raises(ConversionError):
+        parse_options(REGISTRY["png-to-svg"], '{"width": 1}')
 
 
 def test_all_features_load_without_error():
