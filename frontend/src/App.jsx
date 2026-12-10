@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { T } from "./i18n.js";
 import { FEATURES } from "./features.js";
 import Navbar from "./components/Navbar.jsx";
+import StartPicker from "./components/StartPicker.jsx";
 import Home from "./pages/Home.jsx";
 import Converter from "./pages/Converter.jsx";
 import Report from "./pages/Report.jsx";
@@ -25,8 +26,10 @@ function useRoute() {
 
 export default function App() {
   const [lang, setLang] = useState(() => read("aq-lang", navigator.language?.startsWith("id") ? "id" : "en"));
-  const [theme, setTheme] = useState(() => read("aq-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const [theme, setTheme] = useState(() => read("aq-theme", "dark"));
   const route = useRoute();
+  const [picker, setPicker] = useState(false);   // jendela "Mau convert apa?"
+  useEffect(() => { setPicker(false); }, [route]);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; write("aq-theme", theme); }, [theme]);
   useEffect(() => { document.documentElement.lang = lang; write("aq-lang", lang); }, [lang]);
@@ -40,11 +43,12 @@ export default function App() {
   else if (route.startsWith("/convert/")) page = feature ? <Converter key={feature.id} feature={feature} /> : <Home />;
 
   return (
-    <Ctx.Provider value={{ lang, setLang, theme, setTheme, t, key }}>
+    <Ctx.Provider value={{ lang, setLang, theme, setTheme, t, key, openStart: () => setPicker(true) }}>
       <div className="blob b1" /><div className="blob b2" />
       <Navbar route={route} />
       <main className="container">{page}</main>
       <footer className="footer">{t("madeWith")}</footer>
+      <StartPicker open={picker} onClose={() => setPicker(false)} />
     </Ctx.Provider>
   );
 }

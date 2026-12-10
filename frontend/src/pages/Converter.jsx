@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { API } from "../config.js";
 import InfoSection from "../components/InfoSection.jsx";
+import FeatureSwitcher from "../components/FeatureSwitcher.jsx";
 
 let uid = 0;
 const extOf = (n) => (n.split(".").pop() || "").toLowerCase();
@@ -128,6 +129,7 @@ export default function Converter({ feature }) {
         </>
       )}
       <p className="muted note">🔒 {t("privacy")}</p>
+      <FeatureSwitcher current={feature} />
       <InfoSection feature={feature} />
     </section>
   );
