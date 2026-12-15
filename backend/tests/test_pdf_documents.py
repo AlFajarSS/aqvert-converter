@@ -148,7 +148,7 @@ def test_timeout_kills_the_whole_process_tree(tmp_path):
     for _ in range(30):                                   # tunggu sampai proses anak mati
         try:
             state = open(f"/proc/{child}/stat").read().rsplit(")", 1)[1].split()[0]
-        except FileNotFoundError:
+        except OSError:
             state = None
         if state in (None, "Z"):
             break
