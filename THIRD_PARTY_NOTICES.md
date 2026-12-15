@@ -1,6 +1,6 @@
 # Lisensi pihak ketiga
 
-🌐 **Bahasa:** **Indonesia** | [English](THIRD_PARTY_NOTICES.en.md)
+🌐 **Bahasa:** **Indonesia** | [English](third_party_notices_english.md)
 
 Kode AQvert sendiri berlisensi **MIT** (lihat [LICENSE](LICENSE)). AQvert memakai pustaka dan program lain yang **tidak disertakan di repo ini**: semuanya dipasang terpisah lewat `pip`, `npm`, atau pengelola paket sistem, dan tetap berada di bawah lisensinya masing-masing.
 

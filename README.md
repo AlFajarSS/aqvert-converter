@@ -1,6 +1,6 @@
 # AQvert
 
-🌐 **Bahasa:** **Indonesia** | [English](README.en.md)
+🌐 **Bahasa:** **Indonesia** | [English](readme_english.md)
 
 Website converter file open source dengan tampilan minimalis, mode gelap/terang, dan dua bahasa (Indonesia/Inggris).
 Frontend memakai **React (Vite)**, backend memakai **Python (FastAPI)**. Konversi dikerjakan oleh Pillow, FFmpeg, PDFium, dan LibreOffice.
