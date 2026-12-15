@@ -16,7 +16,7 @@ from pathlib import Path
 from ..base import ConversionError
 
 log = logging.getLogger("aqvert.converters")
-WORKERS_DIR = Path(__file__).resolve().parents[2] / "workers"     # backend/workers
+WORKERS_DIR = Path(__file__).resolve().parents[1] / "workers"     # backend/converters/workers
 _WINDOWS = os.name == "nt"
 
 
@@ -64,7 +64,7 @@ def run_limited(cmd: list, timeout: float, env: dict | None = None, cwd=None, me
 
 
 def run_worker(script: str, params: dict, timeout: float, mem_limit_mb: int = 3072) -> None:
-    """Jalankan backend/workers/<script> dengan parameter JSON. Kode error dari worker ('ERR:kode') diteruskan."""
+    """Jalankan backend/converters/workers/<script> dengan parameter JSON. Kode error dari worker ('ERR:kode') diteruskan."""
     cmd = [sys.executable, str(WORKERS_DIR / script), json.dumps(params)]
     code, err = run_limited(cmd, timeout, mem_limit_mb=mem_limit_mb)
     if code == 0:
