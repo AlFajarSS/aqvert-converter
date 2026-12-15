@@ -4,8 +4,6 @@
 
 Kode AQvert sendiri berlisensi **MIT** (lihat [LICENSE](LICENSE)). AQvert memakai pustaka dan program lain yang **tidak disertakan di repo ini**: semuanya dipasang terpisah lewat `pip`, `npm`, atau pengelola paket sistem, dan tetap berada di bawah lisensinya masing-masing.
 
-Kode AQvert sendiri berlisensi **MIT** (lihat [LICENSE](LICENSE)). AQvert memakai pustaka dan program lain yang **tidak disertakan di repo ini**: semuanya dipasang terpisah lewat `pip`, `npm`, atau pengelola paket sistem, dan tetap berada di bawah lisensinya masing-masing.
-
 Daftar ini disusun pada 14 Desember 2026. Lisensi dan versi bisa berubah, jadi jalankan perintah di bagian "Memeriksa ulang" sebelum merilis versi baru.
 
 > Dokumen ini catatan teknis, bukan nasihat hukum. Jika kamu berencana membagikan AQvert dalam bentuk paket jadi atau menjalankannya sebagai layanan komersial, konsultasikan ke ahli hukum.
