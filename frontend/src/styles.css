@@ -183,7 +183,7 @@ select,input,textarea{background:var(--card-solid);color:var(--fg);border:1px so
   .burger{display:inline-flex}
   .mpanel{display:grid;gap:14px;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 64px);overflow:auto;padding:18px 20px 24px;background:var(--card-solid);border-bottom:1px solid var(--line)}
   .mlink{padding:10px;font-weight:600}
-  .mega{display:none}
+  .mega{display:none max-height:calc(100vh - 88px);overflow-y:auto}
 }
 @media (max-width:760px){
   .stage{height:auto;display:flex;flex-direction:column;align-items:center;gap:16px}

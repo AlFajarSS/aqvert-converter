@@ -1,181 +1,150 @@
-[English](#english) • [Bahasa Indonesia](#bahasa-indonesia)
+# AQvert
 
----
+🌐 **Bahasa:** **Indonesia** | [English](README.en.md)
 
-# English
+Website converter file open source dengan tampilan minimalis, mode gelap/terang, dan dua bahasa (Indonesia/Inggris).
+Frontend memakai **React (Vite)**, backend memakai **Python (FastAPI)**. Konversi dikerjakan oleh Pillow, FFmpeg, PDFium, dan LibreOffice.
 
 # AQvert
 
-Open-source file converter website. Frontend: React (Vite). Backend: Python (FastAPI + Pillow + FFmpeg).
+> **English summary:** AQvert is an open-source, self-hostable file converter (images, video, audio, GIF, PDF and documents).
+> React (Vite) frontend, Python (FastAPI) backend. Uploaded files are processed temporarily and deleted automatically.
+> Run it locally with Docker (`docker compose up --build`) or follow the steps below. MIT licensed (see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## Structure
-```
-AQvert/
-├─ backend/
-│  ├─ main.py                  # API: convert, download, bug-report
-│  ├─ core/config.py           # TTL, rate limit, CORS
-│  ├─ core/storage.py          # temporary files & automatic cleanup
-│  └─ converters/
-│     ├─ base.py               # Converter class + image validation
-│     ├─ __init__.py           # loads ALL features automatically (no need to edit)
-│     ├─ shared/               # shared code (media.py = FFmpeg for video & audio)
-│     ├─ image/                # ONE FILE = ONE FEATURE
-│     ├─ video-and-audio/
-│     ├─ pdf-and-documents/    # (no features yet)
-│     ├─ gif/                  # (no features yet)
-│     └─ others/               # (no features yet)
-└─ frontend/src/
-   ├─ features.js              # list of features in UI (category, format, size limit)
-   ├─ i18n.js                  # Indonesian & English text
-   ├─ info.js                  # explanation below each feature
-   └─ pages/ (Home, Converter, Report), components/ (Navbar, InfoSection)
-```
+Website converter file open source dengan tampilan minimalis, mode gelap/terang, dan dua bahasa (Indonesia/Inggris).
+Frontend memakai **React (Vite)**, backend memakai **Python (FastAPI)**. Konversi dikerjakan oleh Pillow, FFmpeg, PDFium, dan LibreOffice.
 
-## Quickest Start
-**In browser (GitHub Codespaces):** click the green **Code → Codespaces → Create codespace** button. Wait for installation to finish, then open the **Ports** tab and click port 5173. Backend and frontend start automatically (if not, run `bash scripts/dev.sh`).
+## Fitur
 
-**With Docker:** `docker compose up --build`, then open http://localhost:8000 (frontend and backend served as a single server).
+| Kategori | Fitur | Ukuran maks. |
+|---|---|---|
+| **Gambar** | Image Converter (PNG, JPG, WEBP, BMP, GIF, TIFF), PNG → SVG, WEBP → JPG, WEBP → PNG, JFIF → PNG, HEIC → JPG, HEIC → PNG, SVG Converter | 200 MB |
+| **Video & Audio** | Video Converter, MP4 Converter, MOV → MP4, Video → MP3, MP4 → MP3, Audio Converter, MP3 Converter, MP3 → OGG | 1 GB |
+| **GIF** | Video → GIF (pilihan lebar, fps, durasi), GIF → MP4, GIF → WEBP | 100–200 MB |
+| **PDF & Dokumen** | PDF Converter (PDF → PNG/JPG/TXT, pilihan dpi dan jumlah halaman), Document Converter (DOCX, DOC, ODT, RTF, TXT ↔ PDF dan format dokumen lain) | 1 GB (PDF), 200 MB (dokumen) |
 
-**Without Docker:** follow the section below.
+Beberapa file bisa diproses sekaligus. Setelah selesai, hasilnya diunduh lewat tombol Download.
 
-## Running
-Requires Python 3.10+ and Node 18+.
+## Kebutuhan
+
+| Kebutuhan | Dipakai untuk | Wajib? |
+|---|---|---|
+| Python 3.10+ dan Node.js 18+ | menjalankan backend dan frontend | ya |
+| **FFmpeg** | video, audio, GIF | untuk fitur video, audio, GIF |
+| **LibreOffice** | Document Converter | hanya untuk Document Converter |
+| **Cairo** | SVG Converter | hanya untuk SVG Converter |
+
+Fitur yang programnya belum terpasang menampilkan pesan "belum siap di server", dan fitur lain tetap berjalan.
+
+**Cara memasang program tambahan:**
+- **Windows:** `winget install ffmpeg` (buka ulang terminal), pasang LibreOffice dari libreoffice.org, dan untuk SVG pasang GTK3 runtime for Windows. Jika `soffice.exe` tidak ada di folder bawaan, atur variabel lingkungan `AQVERT_SOFFICE` ke jalurnya.
+- **macOS:** `brew install ffmpeg cairo` dan `brew install --cask libreoffice`.
+- **Linux (Debian/Ubuntu):** `sudo apt install ffmpeg libcairo2 libreoffice-writer`.
+
+## Cara menjalankan
+
+### 1. Di browser lewat GitHub Codespaces
+Klik **Code → Codespaces → Create codespace**. Tunggu instalasi selesai, lalu buka tab **Ports** dan klik alamat port 5173. Jika server belum berjalan, ketik `bash scripts/dev.sh`.
+
+### 2. Dengan Docker
 ```bash
-# Terminal 1 – backend
+docker compose up --build
+```
+Buka http://localhost:8000 (frontend dan backend menjadi satu server). Agar hanya komputermu yang bisa mengakses, ubah `"8000:8000"` di `docker-compose.yml` menjadi `"127.0.0.1:8000:8000"`.
+
+### 3. Tanpa Docker
+```bash
+# Terminal 1 - backend
 cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate          # Windows. Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --port 8000
 
-# Terminal 2 – frontend
+# Terminal 2 - frontend
 cd frontend
 npm install
-npm run dev        # open http://localhost:5173
+npm run dev                     # buka http://localhost:5173
 ```
+Setelah `npm run build` di folder `frontend`, backend juga menyajikan tampilannya sendiri, jadi cukup buka http://localhost:8000.
 
-## Adding a New Feature
-Example: `gif-to-png`.
-1. **Backend:** put a single file inside its category folder, e.g., `backend/converters/gif/gif_to_png.py`. Copy a similar feature file, modify its contents, and make sure the `CONVERTER` variable is defined. That file is **registered automatically**, and the folder name automatically becomes its category.
-2. **UI:** in `frontend/src/features.js`, add an entry (`category` must match the folder name, `maxMB` = file size limit).
-3. **Text:** in `frontend/src/i18n.js`, add `f_feature_name` and `d_feature_name` (ID and EN). Explanations in `info.js` are optional.
-4. **Tests:** add tests in `backend/tests/`, then run `python -m pytest -q`.
-
-New category: create a new folder in `backend/converters/`, add its name to `CATEGORIES` (`features.js`), and add `cat_category_name` text in `i18n.js`.
-
-Size and time limits are configured per feature via `Converter(..., max_bytes=..., timeout=...)`. Defaults are 200 MB and 60 seconds. Video and audio use 1 GB (see `converters/shared/media.py`).
-
-## Library Notes
-- **HEIC** uses `pillow-heif`, **SVG converter** uses `cairosvg`, and **video & audio** use **FFmpeg**.
-- FFmpeg must be installed on the machine/server: Windows `winget install ffmpeg` (then reopen terminal), Mac `brew install ffmpeg`, Linux `sudo apt install ffmpeg`. Check with `ffmpeg -version`. Docker and CI install it automatically.
-- If a library is not installed, that feature displays a message that it is "not ready on the server" while other features continue to work.
-- **Windows:** `cairosvg` requires the Cairo library. If the SVG converter displays that message, install GTK3 runtime for Windows and restart the backend. On Linux: `apt install libcairo2`. On Mac: `brew install cairo`.
-
-## Security
-- Per-feature size limits (images 200 MB, video/audio 1 GB; checks Content-Length + counts while saving; update `max_bytes` in the backend and `maxMB` in `features.js` together), and images > 100 million pixels are rejected.
-- Validates both file extension **and** file content; filenames are replaced with UUIDs, and output names are sanitized.
-- Original files are deleted immediately after conversion; output files are deleted after download or after 30 minutes; temporary folders are cleaned up when the server starts/stops.
-- Rate limiting per IP, concurrent conversion limit, restricted CORS, security headers, and API docs disabled.
-- Bug reports are saved in `backend/data/reports.jsonl` (max 5 MB, 5 reports/hour/IP).
-
-## Single Server (Without Dev Server)
-After running `npm run build` in `frontend/`, the backend automatically serves the build output. Simply run `uvicorn main:app --port 8000` and open http://localhost:8000.
-
-## GitHub Pages (Optional)
-GitHub Pages only serves the frontend. The backend must be hosted separately. See the comments in `.github/workflows/deploy-pages.yml`.
-
-## Production
-- Set origin: `AQVERT_ORIGINS=https://yourdomain.com`. Run `npm run build`, serve `dist/` via nginx, and proxy `/api` to the backend.
-- In nginx, set `client_max_body_size 210m;`. Use HTTPS. If behind a proxy, rate limiting uses the proxy IP unless you set `--proxy-headers`.
-- PNG→SVG: without `vtracer`, output uses a simple pixel-vector fallback; with `vtracer`, output is true vector.
-- Rate limiting uses the direct connection IP. If behind a reverse proxy, configure `proxy-headers` carefully (do not trust all addresses).
-- Replace `REPO_URL` in `frontend/src/config.js` with your GitHub repository.
-
----
-
-# Bahasa Indonesia
-
-# AQvert
-
-Website converter file open source. Frontend: React (Vite). Backend: Python (FastAPI + Pillow + FFmpeg).
-
-## Struktur
+### Tes
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -q
 ```
-AQvert/
+Tes yang butuh FFmpeg, LibreOffice, atau Cairo dilewati otomatis jika programnya tidak ada.
+
+## Struktur proyek
+```
 ├─ backend/
 │  ├─ main.py                  # API: convert, download, bug-report
-│  ├─ core/config.py           # TTL, rate limit, CORS
-│  ├─ core/storage.py          # file sementara & penghapusan otomatis
-│  └─ converters/
-│     ├─ base.py               # kelas Converter + validasi gambar
-│     ├─ __init__.py           # memuat SEMUA fitur otomatis (tidak perlu diedit)
-│     ├─ shared/               # kode bersama (media.py = FFmpeg untuk video & audio)
-│     ├─ image/                # SATU FILE = SATU FITUR
-│     ├─ video-and-audio/
-│     ├─ pdf-and-documents/    # (belum ada fitur)
-│     ├─ gif/                  # (belum ada fitur)
-│     └─ others/               # (belum ada fitur)
-└─ frontend/src/
-   ├─ features.js              # daftar fitur di tampilan (kategori, format, batas ukuran)
-   ├─ i18n.js                  # teks Indonesia & Inggris
-   ├─ info.js                  # penjelasan di bawah tiap fitur
-   └─ pages/ (Home, Converter, Report), components/ (Navbar, InfoSection)
-```
-
-## Cara tercepat
-**Di browser (GitHub Codespaces):** klik tombol hijau **Code → Codespaces → Create codespace**. Tunggu instalasi selesai, lalu buka tab **Ports** dan klik alamat port 5173. Backend dan frontend berjalan otomatis (jika belum, jalankan `bash scripts/dev.sh`).
-
-**Dengan Docker:** `docker compose up --build`, lalu buka http://localhost:8000 (frontend dan backend jadi satu server).
-
-**Tanpa Docker:** ikuti bagian berikut.
-
-## Menjalankan
-Butuh Python 3.10+ dan Node 18+.
-```bash
-# Terminal 1 – backend
-cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --port 8000
-
-# Terminal 2 – frontend
-cd frontend
-npm install
-npm run dev        # buka http://localhost:5173
+│  ├─ core/                    # config.py (batas & pengaturan), storage.py (file sementara)
+│  ├─ converters/
+│  │  ├─ base.py               # kelas Converter, Option, validasi gambar
+│  │  ├─ __init__.py           # memuat SEMUA fitur otomatis (tidak perlu diedit)
+│  │  ├─ shared/               # kode bersama: media.py (FFmpeg), office.py (LibreOffice), isolated.py (proses terpisah)
+│  │  ├─ image/  video-and-audio/  gif/  pdf-and-documents/  others/     # SATU FILE = SATU FITUR
+│  ├─ workers/                 # skrip yang dijalankan sebagai proses terpisah (pdf_worker.py)
+│  └─ tests/
+└─ frontend/
+   ├─ public/theme-init.js     # menyetel tema sebelum halaman tergambar
+   └─ src/                     # features.js, i18n.js, info.js, pages/, components/
 ```
 
 ## Menambah fitur baru
 Contoh: `gif-to-png`.
 1. **Backend:** taruh satu file di folder kategorinya, mis. `backend/converters/gif/gif_to_png.py`. Salin file fitur yang mirip, ubah isinya, pastikan ada variabel `CONVERTER`. File itu **otomatis terdaftar**, dan nama folder otomatis menjadi kategorinya.
-2. **Tampilan:** di `frontend/src/features.js` tambahkan satu entri (`category` harus sama dengan nama folder, `maxMB` = batas ukuran file).
-3. **Teks:** di `frontend/src/i18n.js` tambahkan `f_nama_fitur` dan `d_nama_fitur` (ID dan EN). Penjelasan di `info.js` bersifat opsional.
-4. **Tes:** tambahkan di `backend/tests/`, lalu jalankan `python -m pytest -q`.
+2. **Tampilan:** tambahkan satu entri di `frontend/src/features.js` (`category` harus sama dengan nama folder, `maxMB` sama dengan batas di backend).
+3. **Teks:** tambahkan `f_nama_fitur` dan `d_nama_fitur` di `frontend/src/i18n.js` (ID dan EN). Penjelasan di `info.js` bersifat opsional.
+4. **Tes:** tambahkan di `backend/tests/`.
 
-Kategori baru: buat folder baru di `backend/converters/`, tambahkan namanya di `CATEGORIES` (`features.js`) dan teks `cat_nama_kategori` di `i18n.js`.
+Kategori baru: buat folder baru di `backend/converters/`, lalu tambahkan namanya di `CATEGORIES` (`features.js`) dan teks `cat_nama_kategori` di `i18n.js`.
 
-Batas ukuran dan waktu diatur per fitur lewat `Converter(..., max_bytes=..., timeout=...)`. Bawaannya 200 MB dan 60 detik. Video dan audio memakai 1 GB (lihat `converters/shared/media.py`).
+Batas tiap fitur diatur lewat `Converter(..., max_bytes=..., timeout=..., options=...)`. Bawaannya 200 MB dan 60 detik. Pilihan pengguna (dropdown) dideklarasikan dengan `Option(...)` dan harus sama dengan `options` di `features.js`.
 
-## Catatan pustaka
-- **HEIC** memakai `pillow-heif`, **SVG converter** memakai `cairosvg`, dan **video & audio** memakai **FFmpeg**.
-- FFmpeg harus terpasang di komputer/server: Windows `winget install ffmpeg` (lalu buka ulang terminal), Mac `brew install ffmpeg`, Linux `sudo apt install ffmpeg`. Cek dengan `ffmpeg -version`. Docker dan CI sudah memasangnya otomatis.
-- Jika pustaka tidak terpasang, fitur itu menampilkan pesan "belum siap di server" dan fitur lain tetap jalan.
-- **Windows:** `cairosvg` butuh library Cairo. Jika SVG converter menampilkan pesan itu, pasang GTK3 runtime for Windows lalu restart backend. Di Linux: `apt install libcairo2`. Di Mac: `brew install cairo`.
+## Pengaturan (variabel lingkungan)
+
+| Variabel | Fungsi | Bawaan |
+|---|---|---|
+| `AQVERT_ORIGINS` | alamat frontend yang boleh memanggil API (dipisah koma) | `http://localhost:5173,http://127.0.0.1:5173` |
+| `AQVERT_MAX_CONCURRENT` | jumlah konversi yang berjalan bersamaan | `2` |
+| `AQVERT_TMP` | folder file sementara | `backend/tmp` |
+| `AQVERT_FRONTEND_DIST` | folder hasil build frontend yang disajikan backend | `frontend/dist` |
+| `AQVERT_SOFFICE` | jalur `soffice` (LibreOffice) jika tidak ditemukan otomatis | otomatis |
+| `VITE_API_URL` | (frontend) alamat backend jika berbeda domain | kosong |
+| `VITE_BASE` | (frontend) sub-folder untuk GitHub Pages, mis. `/nama-repo/` | `/` |
+
+Batas lain ada di `backend/core/config.py`: rate limit 30 konversi per menit dan 5 laporan per jam per IP, serta file dihapus otomatis setelah 30 menit.
 
 ## Keamanan
-- Batas ukuran per fitur (gambar 200 MB, video/audio 1 GB; cek Content-Length + hitung saat menyimpan; ubah `max_bytes` di backend dan `maxMB` di `features.js` bersamaan), gambar > 100 juta piksel ditolak.
-- Validasi ekstensi **dan** isi file; nama file diganti UUID, nama hasil disanitasi.
-- File asli dihapus segera setelah convert; hasil dihapus setelah diunduh atau 30 menit; folder sementara dibersihkan saat server start/stop.
-- Rate limit per IP, batas konversi bersamaan, CORS dibatasi, header keamanan, dokumentasi API dimatikan.
-- Laporan bug disimpan di `backend/data/reports.jsonl` (maks 5 MB, 5 laporan/jam/IP).
+Layanan yang menerima file dari orang lain selalu berisiko. Yang sudah dilakukan:
+- Batas ukuran per fitur, diperiksa dari `Content-Length` dan lagi saat file disimpan.
+- Validasi **isi** file, bukan hanya ekstensi. Gambar raksasa (lebih dari 100 juta piksel) dan halaman PDF raksasa ditolak atau dikecilkan.
+- Nama file diganti acak, nama hasil disanitasi.
+- File asli dihapus segera setelah convert. Hasil dihapus setelah diunduh atau setelah 30 menit. Folder sementara dibersihkan saat server start dan stop.
+- FFmpeg dijalankan tanpa shell, format input dipaksa sesuai ekstensi, dan hanya boleh membaca file lokal.
+- PDF dan LibreOffice dijalankan sebagai **proses terpisah** dengan batas waktu. Saat waktu habis, seluruh proses turunannya dimatikan, jadi PDF atau dokumen yang membuat pustaka crash tidak menjatuhkan server.
+- Dokumen yang berisi makro, objek atau gambar tertaut ke luar, atau yang menyerupai zip bomb ditolak.
+- Rate limit per IP, batas konversi bersamaan, CORS dibatasi, header keamanan, dan dokumentasi API dimatikan.
 
-## Satu server (tanpa dev server)
-Setelah `npm run build` di `frontend/`, backend otomatis menyajikan hasil build itu. Cukup jalankan `uvicorn main:app --port 8000` dan buka http://localhost:8000.
+**Yang perlu kamu ingat:**
+- Semua ini **mengurangi risiko, bukan menjaminnya**. LibreOffice dan FFmpeg tetap memproses file dari orang yang tidak dikenal. Untuk server publik, jalankan di Docker atau server terpisah, dan batasi akses jaringan keluarnya jika bisa.
+- Laporan bug disimpan di `backend/data/reports.jsonl` (maks. 5 MB). Kolom kontak berisi data pribadi, jadi jangan masukkan file itu ke Git (sudah ada di `.gitignore`).
+- Rate limit memakai IP koneksi langsung. Di belakang reverse proxy, semua pengguna terlihat sebagai satu IP, jadi atur dengan hati-hati sebelum membuka layanan untuk umum.
 
-## GitHub Pages (opsional)
-GitHub Pages hanya menyajikan frontend. Backend harus di-host terpisah. Lihat komentar di `.github/workflows/deploy-pages.yml`.
+## Pemasangan di server
+- Jalankan `npm run build`, sajikan lewat backend (satu server) atau lewat nginx dengan proxy `/api` ke backend.
+- Di nginx, atur `client_max_body_size` sebesar fitur terbesar (mis. `1100m` untuk video, audio, dan PDF).
+- Pakai HTTPS. Set `AQVERT_ORIGINS=https://domainmu.com` jika frontend dan backend berbeda domain.
+- Server kecil tidak cocok untuk video besar. Turunkan `max_bytes` dan `timeout` fitur yang berat.
+- GitHub Pages hanya bisa menyajikan frontend, jadi backend harus di-host terpisah (lihat komentar di `.github/workflows/deploy-pages.yml`).
 
-## Produksi
-- Set origin: `AQVERT_ORIGINS=https://domainmu.com`. Jalankan `npm run build`, sajikan `dist/` lewat nginx dan proxy `/api` ke backend.
-- Di nginx set `client_max_body_size 210m;`. Pakai HTTPS. Jika di belakang proxy, rate limit memakai IP proxy kecuali kamu atur `--proxy-headers`.
-- PNG→SVG: tanpa `vtracer` hasil memakai fallback pixel-vector sederhana; dengan `vtracer` hasilnya vektor sungguhan.
-- Rate limit memakai IP koneksi langsung. Jika di belakang reverse proxy, atur proxy-headers dengan hati-hati (jangan percaya semua alamat).
-- Ganti `REPO_URL` di `frontend/src/config.js` dengan repo GitHub kamu.
+## Melaporkan bug
+Pakai halaman **Lapor Bug** di dalam aplikasi, atau buat issue di GitHub. Ganti `REPO_URL` di `frontend/src/config.js` dengan alamat repo kamu supaya tautannya benar.
+
+## Lisensi
+Kode AQvert berlisensi **MIT**, lihat [LICENSE](LICENSE).
+
+Pustaka dan program yang dipakai memiliki lisensi sendiri, lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **Jika kamu membagikan image Docker atau paket siap pakai** (bukan hanya kode sumber ini), image itu berisi FFmpeg, LibreOffice, dan pustaka lain berlisensi GPL/LGPL/MPL yang punya kewajiban sendiri. Baca bagian "Kapan lisensi di atas berpengaruh" di file tersebut.

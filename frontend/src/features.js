@@ -46,7 +46,18 @@ const RAW = [
   { id: "gif-to-mp4", icon: "📼", enabled: true, category: "gif", maxMB: 100, label: "GIF → MP4", accept: ["gif"], targets: ["mp4"] },
   { id: "gif-to-webp", icon: "🌈", enabled: true, category: "gif", maxMB: 100, label: "GIF → WEBP", accept: ["gif"], targets: ["webp"] },
 
-  // ---------- pdf-and-documents / others: tambahkan entri di sini nanti ----------
+    // ---------- pdf-and-documents ----------
+  { id: "pdf-converter", icon: "📄", enabled: true, category: "pdf-and-documents", maxMB: 1024, label: "PDF → IMG/TXT",
+    accept: ["pdf"], targets: ["png", "jpg", "txt"],
+    // HARUS sama dengan OPTIONS di backend/converters/pdf-and-documents/pdf_converter.py (unit: dpi | pages)
+    options: [
+      { name: "dpi", unit: "dpi", choices: [72, 100, 150, 200], default: 150 },
+      { name: "pages", unit: "pages", choices: [1, 3, 5, 10, 25, 50], default: 10 },
+    ] },
+  { id: "document-converter", icon: "📝", enabled: true, category: "pdf-and-documents", maxMB: 200, label: "DOC → DOC",
+    accept: ["docx", "doc", "odt", "rtf", "txt"], targets: ["pdf", "docx", "odt", "rtf", "txt"] },
+
+  // ---------- others: tambahkan entri di sini nanti ----------
 ];
 
 // Urutan kategori di menu & beranda (kategori tanpa fitur aktif otomatis disembunyikan)

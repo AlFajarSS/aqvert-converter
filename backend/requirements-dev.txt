@@ -1,2 +1,4 @@
 -r requirements.txt
 pytest>=8
+pypdfium2>=4.30        # untuk PDF Converter
+pypdf

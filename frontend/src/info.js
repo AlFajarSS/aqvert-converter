@@ -201,4 +201,20 @@ export const INFO = {
       why: ["Shrink animations for a website", "Get better color quality than GIF"],
       note: "Older chat apps or editors may not play animated WEBP. The result is compressed, so it differs slightly from the original GIF." },
   },
+    "pdf-converter": {
+    id: { title: "Tentang PDF Converter", what: "PDF adalah dokumen yang tampil sama di semua perangkat. Alat ini mengubah halaman PDF menjadi gambar PNG atau JPG, atau mengambil teksnya menjadi file TXT.",
+      why: ["Mengambil halaman PDF sebagai gambar untuk slide atau media sosial", "Menyalin teks dari PDF yang sulit disalin", "Membuat pratinjau gambar dari sebuah dokumen"],
+      note: "Hanya halaman dari awal sampai jumlah yang kamu pilih (maksimal 50) yang diproses. PDF dengan beberapa halaman menjadi satu file ZIP, sedangkan satu halaman langsung menjadi satu gambar. PDF hasil scan tidak berisi teks, dan PDF yang dilindungi password tidak bisa diproses." },
+    en: { title: "About PDF Converter", what: "A PDF is a document that looks the same on every device. This tool turns PDF pages into PNG or JPG images, or extracts their text into a TXT file.",
+      why: ["Use PDF pages as images for slides or social media", "Copy text out of a PDF that is hard to copy", "Make an image preview of a document"],
+      note: "Only the pages from the start up to the number you choose (max 50) are processed. A PDF with several pages becomes one ZIP file, while a single page becomes one image. Scanned PDFs contain no text, and password-protected PDFs can't be processed." },
+  },
+  "document-converter": {
+    id: { title: "Tentang Document Converter", what: "Mengubah dokumen antar format: DOCX dan DOC (Microsoft Word), ODT (LibreOffice), RTF, dan TXT. Hasilnya bisa PDF, DOCX, ODT, RTF, atau TXT.",
+      why: ["Membagikan dokumen sebagai PDF agar tampilannya tidak berubah", "Membuka file Word di aplikasi yang tidak mendukungnya", "Mengambil teks polos dari sebuah dokumen"],
+      note: "Tampilan bisa sedikit berbeda dari aslinya, terutama jika dokumen memakai font khusus yang tidak ada di server. Demi keamanan, dokumen yang berisi makro, objek tertaut, atau tautan ke luar akan ditolak." },
+    en: { title: "About Document Converter", what: "Converts documents between formats: DOCX and DOC (Word), ODT, RTF and TXT. The result can be PDF, DOCX, ODT, RTF or TXT.",
+      why: ["Share a document as PDF so its layout doesn't change", "Open a Word file in an app that doesn't support it", "Get the plain text out of a document"],
+      note: "The layout may differ slightly from the original, especially if the document uses special fonts that aren't on the server. For safety, documents containing macros, linked objects or links to outside files are rejected." },
+  },
 };

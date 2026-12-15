@@ -30,7 +30,7 @@ def test_registry_has_all_features():
                              "jfif-to-png", "heic-to-jpg", "heic-to-png", "svg-converter",
                              "video-converter", "mp4-converter", "mov-to-mp4", "video-to-mp3", "mp4-to-mp3",
                              "audio-converter", "mp3-converter", "mp3-to-ogg",
-                             "video-to-gif", "gif-to-mp4", "gif-to-webp"}
+                             "video-to-gif", "gif-to-mp4", "gif-to-webp", "pdf-converter", "document-converter"}
 
 
 def test_parse_options():
